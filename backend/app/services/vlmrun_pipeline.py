@@ -8,7 +8,6 @@ import numpy as np
 
 from app.config import settings
 from app.schemas.analysis import ClubType, SwingMetricsSchema
-from app.services.sam2_tracker import segment_club_and_ball_sam2
 from app.services.vision_pipeline import CADDIESET_CALIBRATION, PoseTelemetry
 
 
@@ -258,6 +257,10 @@ def run_hybrid_sam2_golf_engine(
         )
 
     # Rear (Down-The-Line) Full Ballistics & Club Segmentation Path
+    try:
+        from app.services.sam2_tracker import segment_club_and_ball_sam2
+    except ImportError:
+        return None
     ball_px = (pose_local.ball_norm[0] * info.width, pose_local.ball_norm[1] * info.height)
     club_dets, ball_dets = segment_club_and_ball_sam2(
         clip_path=clip_path,
