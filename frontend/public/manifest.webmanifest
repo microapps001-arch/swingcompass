@@ -1,0 +1,19 @@
+{
+  "name": "SwingCompass — AI Golf Telemetry",
+  "short_name": "SwingCompass",
+  "description": "Computer vision 3D pose biomechanics, ball & club tracking, and Tour-benchmarked PGA AI coaching.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1713",
+  "theme_color": "#0F1713",
+  "icons": [
+    {
+      "src": "/assets/swingcompass-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

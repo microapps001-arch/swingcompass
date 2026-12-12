@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Coach — GolfVision</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#A3E635',
+        'on-primary': '#0F1713',
+        'surface': '#0F1713',
+        'on-surface': '#F5F7F6',
+        'on-surface-muted': '#9CA8A1',
+        'surface-container': '#1A2620',
+        'on-surface-container': '#F5F7F6',
+        'surface-container-high': '#22312A',
+        'on-surface-container-high': '#F5F7F6',
+        'contrast-card': '#F5F7F6',
+        'on-contrast-card': '#0F1713',
+        'on-contrast-card-muted': '#4A5951',
+        'emerald': '#10B981',
+        'on-emerald': '#002113',
+        'emerald-container': '#0F2920',
+        'on-emerald-container': '#6FFBBE',
+        'lime': '#A3E635',
+        'on-lime': '#0F1713',
+        'amber': '#F59E0B',
+        'on-amber': '#0F1713',
+        'amber-container': '#291E0B',
+        'on-amber-container': '#FCD34D',
+        'outline': '#2A3A32',
+        'outline-variant': '#1E2B24',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between px-page-margin pt-section pb-28 gap-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Component 1: Minimal Header with Subtle Green Status Dot -->
+    <header class="flex items-center justify-between gap-gutter-md pt-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Online" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald"></span>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">GolfVision AI Coach</h1>
+      </div>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">7 Iron Batch</span>
+    </header>
+
+    <!-- Component 2: Structured Conversational Interface (Insight Card + 2 Quick-Prompt Pills) -->
+    <main class="flex flex-col gap-gutter-xl flex-1 justify-start">
+      <!-- Summarized Insight Card from Latest 5-Shot Batch -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-outline p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-emerald">Latest 5-Shot Summary</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Just now</span>
+        </div>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface text-pretty">
+          Your 5-shot dispersion tightened by 12%, but early extension cost ~8 yards on shots 3 and 4.
+        </p>
+      </article>
+
+      <!-- Dynamic Reply Container (hidden until user taps a quick prompt) -->
+      <div id="coach-reply" class="hidden rounded-xl bg-surface-container-high border border-emerald p-gutter-xl flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-emerald">AI Coach</span>
+        <p id="coach-reply-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty"></p>
+      </div>
+
+      <!-- 2 Tappable Quick-Prompt Pills -->
+      <div class="flex flex-col items-start gap-gutter-sm" role="group" aria-label="Quick prompts">
+        <button data-component-id="chip-suggestion" data-component-type="chip" data-component-variant="suggestion" type="button" onclick="askPrompt(&#39;fix&#39;)" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md rounded-full bg-surface-container border border-outline text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:border-emerald text-left">
+          <span data-design-text-token="label-md">How do I fix early extension?</span>
+        </button>
+
+        <button data-component-id="chip-suggestion" data-component-type="chip" data-component-variant="suggestion" type="button" onclick="askPrompt(&#39;compare&#39;)" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md rounded-full bg-surface-container border border-outline text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:border-emerald text-left">
+          <span data-design-text-token="label-md">Compare with my last Driver session</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Component 3: Clean Bottom Input Bar -->
+    <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-gutter-sm rounded-full bg-surface-container border border-outline p-gutter-xs pl-gutter-lg">
+      <input id="coach-input" type="text" placeholder="Ask about your swing..." aria-label="Ask GolfVision AI Coach" class="flex-1 bg-transparent border-0 text-on-surface placeholder-on-surface-muted font-body text-body-md focus:ring-0 p-0">
+      <button data-component-id="button-icon-primary" data-component-type="button" data-component-variant="primary" type="submit" aria-label="Send message" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-lime text-on-lime transition-colors duration-state-change ease-state-change hover:opacity-90 shrink-0">
+        <span class="material-symbols-outlined" style="font-size: 20px;">arrow_upward</span>
+      </button>
+    </form>
+
+    <!-- Floating Bottom Navigation Bar (4 icons max) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-5 left-1/2 -translate-x-1/2 w-full max-w-sm px-page-margin z-30">
+      <div class="rounded-full bg-surface-container/95 backdrop-blur-md border border-outline px-gutter-lg py-gutter-sm grid grid-cols-4 items-center shadow-lg">
+        <a href="../home/HomeDashboard.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined" style="font-size: 22px;">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../upload/UploadCaptureSwing.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined" style="font-size: 22px;">videocam</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Capture</span>
+        </a>
+        <a href="../history/HistorySessions.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined" style="font-size: 22px;">history</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">History</span>
+        </a>
+        <a href="../coach/AICoach.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-emerald">
+          <span class="material-symbols-outlined" style="font-size: 22px; font-variation-settings: &#39;FILL&#39; 1;">smart_toy</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">AI Coach</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    function askPrompt(type) {
+      var box = document.getElementById('coach-reply');
+      var text = document.getElementById('coach-reply-text');
+      box.classList.remove('hidden');
+      if (type === 'fix') {
+        text.textContent = 'Start with the Alignment Stick Hip Drill: keep your trail glute back through transition so your spine angle holds steady at impact.';
+      } else {
+        text.textContent = 'Your 7-Iron tempo (3.0:1) is 0.2s smoother than your Dec 5 Driver session (2.8:1), cutting lateral dispersion by 12%.';
+      }
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      var input = document.getElementById('coach-input');
+      if (!input.value.trim()) return;
+      var box = document.getElementById('coach-reply');
+      var text = document.getElementById('coach-reply-text');
+      box.classList.remove('hidden');
+      text.textContent = 'Based on your 142 mph ball speed and 3.0:1 tempo, reducing hip sway by 2cm will recover ~8 yards of carry.';
+      input.value = '';
+    }
+  </script>
+
+
+</body></html>

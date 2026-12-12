@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload / Capture Swing — GolfVision</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#A3E635',
+        'on-primary': '#0F1713',
+        'surface': '#0F1713',
+        'on-surface': '#F5F7F6',
+        'on-surface-muted': '#9CA8A1',
+        'surface-container': '#1A2620',
+        'on-surface-container': '#F5F7F6',
+        'surface-container-high': '#22312A',
+        'on-surface-container-high': '#F5F7F6',
+        'contrast-card': '#F5F7F6',
+        'on-contrast-card': '#0F1713',
+        'on-contrast-card-muted': '#4A5951',
+        'emerald': '#10B981',
+        'on-emerald': '#002113',
+        'emerald-container': '#0F2920',
+        'on-emerald-container': '#6FFBBE',
+        'lime': '#A3E635',
+        'on-lime': '#0F1713',
+        'amber': '#F59E0B',
+        'on-amber': '#0F1713',
+        'amber-container': '#291E0B',
+        'on-amber-container': '#FCD34D',
+        'outline': '#2A3A32',
+        'outline-variant': '#1E2B24',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between px-page-margin py-section gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Component 1: Top Contextual Bar + Segmented Angle Toggle + Club Selector -->
+    <header class="flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <a href="../home/HomeDashboard.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Home" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container border border-outline text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-high">
+          <span class="material-symbols-outlined" style="font-size: 20px;">arrow_back</span>
+        </a>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Capture Swing</h1>
+        <div class="w-11" aria-hidden="true"></div>
+      </div>
+
+      <!-- Segmented Toggle: Lateral (Technique) vs Rear (Distance & Flight) -->
+      <div class="grid grid-cols-2 p-gutter-xs rounded-full bg-surface-container border border-outline gap-gutter-xs" role="tablist" aria-label="Camera angle mode">
+        <button type="button" role="tab" aria-selected="true" onclick="selectAngle(this)" class="angle-tab px-gutter-md py-gutter-sm rounded-full bg-emerald text-on-emerald font-label text-label-md transition-colors duration-state-change ease-state-change text-center">
+          <span data-design-text-token="label-md">Lateral (Technique)</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" onclick="selectAngle(this)" class="angle-tab px-gutter-md py-gutter-sm rounded-full bg-transparent text-on-surface-muted font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-on-surface text-center">
+          <span data-design-text-token="label-md">Rear (Distance &amp; Flight)</span>
+        </button>
+      </div>
+
+      <!-- Club Selector Pills -->
+      <div class="flex items-center justify-center gap-gutter-sm" role="group" aria-label="Select club">
+        <button data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" onclick="selectClub(this)" class="club-pill px-gutter-lg py-gutter-sm rounded-full bg-emerald text-on-emerald font-label text-label-md transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">7 Iron</span>
+        </button>
+        <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="selectClub(this)" class="club-pill px-gutter-lg py-gutter-sm rounded-full bg-surface-container border border-outline text-on-surface-muted font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-on-surface">
+          <span data-design-text-token="label-md">Driver</span>
+        </button>
+        <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="selectClub(this)" class="club-pill px-gutter-lg py-gutter-sm rounded-full bg-surface-container border border-outline text-on-surface-muted font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-on-surface">
+          <span data-design-text-token="label-md">PW</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Component 2: Large Clean Rounded Video Dropzone / Camera Preview Frame -->
+    <main class="flex-1 flex flex-col justify-center">
+      <div class="relative w-full min-h-96 rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline flex flex-col items-center justify-between p-gutter-xl overflow-hidden">
+        <!-- Top Badge -->
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline text-on-surface font-label text-label-sm z-10">
+          <span class="w-2 h-2 rounded-full bg-lime inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">Record or Upload 3–5 continuous swings</span>
+        </span>
+
+        <!-- Dashed Neon-Lime (#A3E635 at 45%) Framing Guide + Upload Icon -->
+        <div class="my-auto relative w-64 h-64 flex flex-col items-center justify-center gap-gutter-md">
+          <!-- Corner Framing Brackets & Dashed Alignment Box -->
+          <svg viewBox="0 0 240 240" class="absolute inset-0 w-full h-full pointer-events-none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Dashed inner alignment frame (#A3E635 at 45% opacity) -->
+            <rect x="20" y="20" width="200" height="200" rx="20" stroke="#A3E635" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="8 6"></rect>
+            <!-- Subtle corner framing brackets (#A3E635 at 45% opacity) -->
+            <path d="M8 34 V14 C8 10.6863 10.6863 8 14 8 H34" stroke="#A3E635" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M206 8 H226 C229.314 8 232 10.6863 232 14 V34" stroke="#A3E635" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M8 206 V226 C8 229.314 10.6863 232 14 232 H34" stroke="#A3E635" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M206 232 H226 C229.314 232 232 229.314 232 226 V206" stroke="#A3E635" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"></path>
+          </svg>
+
+          <!-- Centered File Upload Icon -->
+          <div class="w-16 h-16 rounded-full bg-surface-container-high border border-lime/45 flex items-center justify-center text-lime z-10">
+            <span class="material-symbols-outlined" style="font-size: 32px;" aria-hidden="true">cloud_upload</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-center px-gutter-lg z-10">Drop 3–5 swing clips here or tap to import</p>
+        </div>
+
+        <!-- Subtle Upload Trigger -->
+        <button type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container-high border border-outline text-on-surface font-label text-label-md hover:border-emerald transition-colors duration-state-change">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">upload_file</span>
+          <span data-design-text-token="label-md">Upload Video</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Component 3: One Bold Neon-Lime Action Button -->
+    <footer>
+      <a href="../analysis/AnalysisResult.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" style="box-shadow: 0 0 28px rgba(163, 230, 53, 0.28);" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-lg rounded-full bg-lime text-on-lime font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-95">
+        <span data-design-text-token="label-lg">Analyze 5-Shot Batch</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    function selectAngle(btn) {
+      document.querySelectorAll('.angle-tab').forEach(function (el) {
+        el.setAttribute('aria-selected', 'false');
+        el.className = 'angle-tab px-gutter-md py-gutter-sm rounded-full bg-transparent text-on-surface-muted font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-on-surface text-center';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'angle-tab px-gutter-md py-gutter-sm rounded-full bg-emerald text-on-emerald font-label text-label-md transition-colors duration-state-change ease-state-change text-center';
+    }
+
+    function selectClub(btn) {
+      document.querySelectorAll('.club-pill').forEach(function (el) {
+        el.setAttribute('aria-pressed', 'false');
+        el.className = 'club-pill px-gutter-lg py-gutter-sm rounded-full bg-surface-container border border-outline text-on-surface-muted font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-on-surface';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'club-pill px-gutter-lg py-gutter-sm rounded-full bg-emerald text-on-emerald font-label text-label-md transition-colors duration-state-change ease-state-change';
+    }
+  </script>
+
+
+</body></html>

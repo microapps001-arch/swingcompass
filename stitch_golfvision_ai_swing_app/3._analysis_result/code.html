@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis Result — GolfVision</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#A3E635',
+        'on-primary': '#0F1713',
+        'surface': '#0F1713',
+        'on-surface': '#F5F7F6',
+        'on-surface-muted': '#9CA8A1',
+        'surface-container': '#1A2620',
+        'on-surface-container': '#F5F7F6',
+        'surface-container-high': '#22312A',
+        'on-surface-container-high': '#F5F7F6',
+        'contrast-card': '#F5F7F6',
+        'on-contrast-card': '#0F1713',
+        'on-contrast-card-muted': '#4A5951',
+        'emerald': '#10B981',
+        'on-emerald': '#002113',
+        'emerald-container': '#0F2920',
+        'on-emerald-container': '#6FFBBE',
+        'lime': '#A3E635',
+        'on-lime': '#0F1713',
+        'amber': '#F59E0B',
+        'on-amber': '#0F1713',
+        'amber-container': '#291E0B',
+        'on-amber-container': '#FCD34D',
+        'outline': '#2A3A32',
+        'outline-variant': '#1E2B24',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col px-page-margin py-section gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Minimal Contextual Header -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <a href="../home/HomeDashboard.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Home" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container border border-outline text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-high">
+        <span class="material-symbols-outlined" style="font-size: 20px;">arrow_back</span>
+      </a>
+      <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Swing Analysis</h1>
+      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline text-on-surface font-label text-label-sm">
+        <span data-design-text-token="label-sm">7 Iron • 5 Shots</span>
+      </span>
+    </header>
+
+    <!-- Main 3-Component Bento Stack -->
+    <main class="flex flex-col gap-gutter-xl flex-1">
+
+      <!-- Component 1: Representative Median Swing Keyframe with AR Computer-Vision Overlays -->
+      <section class="relative rounded-xl overflow-hidden border border-outline bg-surface-container">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBW8cRyz6GJYAJSao-zH9MGUSra603RXnZgTOAL9fAWDW2iabPDZFt-bnVNeQQltvwB0kLtqrrzgRpuW1Suv37Y_D_uzWh4fgqXx08UM9LEFc2hYMcNSezsSXLejiji1t85AIA5fwjQ48kFFCLDAtdOBW-NzPf0emP1Ozcv4l6npGdtLMjdsWbUe3wIhm9DJwetYS9aj9B8gqi9ZU-TusjA1dyEGPCAH_IOcAhhVoGaxeMx3i962zypPpJafQ" alt="Median golf swing keyframe at impact with AR telemetry overlays" class="w-full h-64 object-cover">
+        <!-- Dark gradient scrim at top/bottom for legibility -->
+        <div class="absolute inset-0 bg-gradient-to-t from-surface/80 via-transparent to-surface/30 pointer-events-none"></div>
+
+        <!-- AR Computer-Vision SVG Overlay: Swing Plane Arc, Posture Line, Ball Flight Curve -->
+        <svg viewBox="0 0 360 256" class="absolute inset-0 w-full h-full pointer-events-none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Posture Alignment Line -->
+          <line x1="158" y1="54" x2="144" y2="176" stroke="#10B981" stroke-width="2" stroke-dasharray="5 4"></line>
+          <circle cx="158" cy="54" r="5" stroke="#10B981" stroke-width="2" fill="#0F1713"></circle>
+          <!-- Bright Neon-Lime Swing Plane Arc -->
+          <path d="M 88 186 Q 175 40 264 134" stroke="#A3E635" stroke-width="3" stroke-linecap="round"></path>
+          <!-- Projected Ball Flight Curve -->
+          <path d="M 192 204 Q 256 112 332 76" stroke="#A3E635" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"></path>
+          <circle cx="192" cy="204" r="4" fill="#A3E635"></circle>
+        </svg>
+
+        <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="px-gutter-md py-gutter-xs rounded-full bg-surface/85 backdrop-blur-md text-lime font-label text-label-sm">
+            Median Keyframe • Impact
+          </span>
+          <span data-design-text-token="label-sm" class="px-gutter-md py-gutter-xs rounded-full bg-surface/85 backdrop-blur-md text-on-surface font-label text-label-sm tabular-nums">
+            Plane 48.2°
+          </span>
+        </div>
+      </section>
+
+      <!-- Compact Horizontal Shot Switcher + Dispersion Toggle -->
+      <section class="flex items-center justify-between gap-gutter-sm" aria-label="Shot selector">
+        <div class="flex items-center gap-gutter-xs overflow-x-auto flex-1 py-gutter-xs" role="group" aria-label="Select swing shot">
+          <button type="button" onclick="selectShot(&#39;median&#39;, this)" aria-pressed="true" class="shot-pill shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-lime text-on-lime font-label text-label-sm transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Median (Avg)</span>
+          </button>
+          <button type="button" onclick="selectShot(&#39;shot1&#39;, this)" aria-pressed="false" class="shot-pill shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-on-surface">
+            <span data-design-text-token="label-sm">Shot 1</span>
+          </button>
+          <button type="button" onclick="selectShot(&#39;shot2&#39;, this)" aria-pressed="false" class="shot-pill shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-on-surface">
+            <span data-design-text-token="label-sm">Shot 2</span>
+          </button>
+          <button type="button" onclick="selectShot(&#39;shot3&#39;, this)" aria-pressed="false" class="shot-pill shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-on-surface">
+            <span data-design-text-token="label-sm">Shot 3</span>
+          </button>
+          <button type="button" onclick="selectShot(&#39;shot4&#39;, this)" aria-pressed="false" class="shot-pill shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-on-surface">
+            <span data-design-text-token="label-sm">Shot 4</span>
+          </button>
+          <button type="button" onclick="selectShot(&#39;shot5&#39;, this)" aria-pressed="false" class="shot-pill shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-on-surface">
+            <span data-design-text-token="label-sm">Shot 5</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="toggleDispersion(this)" aria-pressed="false" aria-label="Dispersion" title="Dispersion" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline text-on-surface-muted transition-colors duration-state-change ease-state-change hover:text-on-surface hover:border-emerald">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">scatter_plot</span>
+        </button>
+      </section>
+
+      <!-- Component 2: 3-Column Compact Telemetry Row -->
+      <section class="grid grid-cols-3 gap-gutter-md items-stretch" aria-label="Core swing telemetry">
+        <article class="rounded-lg bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Tempo</span>
+          <p id="metric-tempo" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">3.0:1</p>
+        </article>
+
+        <article class="rounded-lg bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Ball Speed</span>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums"><span id="metric-speed">142</span> <span class="text-label-sm text-on-surface-muted font-body">mph</span></p>
+        </article>
+
+        <article class="rounded-lg bg-contrast-card text-on-contrast-card p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-contrast-card-muted">Est. Carry</span>
+          <p id="metric-carry" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-contrast-card tabular-nums">218y</p>
+        </article>
+      </section>
+
+      <!-- Component 3: Two Concise Expandable Cards + AI Coach Breakdown Button -->
+      <section class="flex flex-col gap-gutter-md" aria-label="Biomechanical findings">
+        <!-- Green-bordered Strength Card -->
+        <article class="rounded-xl bg-surface-container border border-emerald p-gutter-lg flex flex-col gap-gutter-sm">
+          <button type="button" onclick="toggleFinding(&#39;finding-strength&#39;, this)" aria-expanded="false" class="w-full flex items-center justify-between gap-gutter-md text-left">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Strength: Head Stability</span>
+            </div>
+            <span class="material-symbols-outlined text-emerald transition-transform duration-state-change" style="font-size: 20px;">expand_more</span>
+          </button>
+          <p id="finding-strength" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-on-surface-muted pt-gutter-xs">
+            Vertical head drop stayed within 1.1cm through impact across all 5 swings.
+          </p>
+        </article>
+
+        <!-- Amber-bordered Focus Area Card -->
+        <article class="rounded-xl bg-surface-container border border-amber p-gutter-lg flex flex-col gap-gutter-sm">
+          <button type="button" onclick="toggleFinding(&#39;finding-focus&#39;, this)" aria-expanded="false" class="w-full flex items-center justify-between gap-gutter-md text-left">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Focus Area: Hip Sway +4cm</span>
+            </div>
+            <span class="material-symbols-outlined text-amber transition-transform duration-state-change" style="font-size: 20px;">expand_more</span>
+          </button>
+          <div id="finding-focus" class="hidden flex flex-col gap-gutter-sm pt-gutter-xs">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+              Lead hip shifted 4cm toward target past address baseline before impact.
+            </p>
+            <a href="../drills/ImprovementDrills.html" class="inline-flex items-center gap-gutter-xs text-amber font-label text-label-md">
+              <span data-design-text-token="label-md">View Targeted Drills</span>
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Button to View AI Coach Breakdown -->
+        <a href="../coach/AICoach.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="mt-gutter-xs w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-lg rounded-full bg-lime text-on-lime font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-95">
+          <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">smart_toy</span>
+          <span data-design-text-token="label-lg">View AI Coach Breakdown</span>
+        </a>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    var shotData = {
+      median: { tempo: '3.0:1', speed: '142', carry: '218y' },
+      shot1:  { tempo: '3.1:1', speed: '144', carry: '222y' },
+      shot2:  { tempo: '3.0:1', speed: '143', carry: '220y' },
+      shot3:  { tempo: '2.8:1', speed: '138', carry: '210y' },
+      shot4:  { tempo: '2.9:1', speed: '139', carry: '212y' },
+      shot5:  { tempo: '3.0:1', speed: '145', carry: '224y' }
+    };
+
+    function selectShot(key, btn) {
+      document.querySelectorAll('.shot-pill').forEach(function (el) {
+        el.setAttribute('aria-pressed', 'false');
+        el.className = 'shot-pill shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-on-surface';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'shot-pill shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-lime text-on-lime font-label text-label-sm transition-colors duration-state-change ease-state-change';
+
+      var d = shotData[key];
+      if (d) {
+        document.getElementById('metric-tempo').textContent = d.tempo;
+        document.getElementById('metric-speed').textContent = d.speed;
+        document.getElementById('metric-carry').textContent = d.carry;
+      }
+    }
+
+    function toggleDispersion(btn) {
+      var active = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', active ? 'false' : 'true');
+      btn.className = active
+        ? 'shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline text-on-surface-muted transition-colors duration-state-change ease-state-change hover:text-on-surface hover:border-emerald'
+        : 'shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-emerald text-on-emerald transition-colors duration-state-change ease-state-change';
+    }
+
+    function toggleFinding(id, btn) {
+      var panel = document.getElementById(id);
+      var isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+    }
+  </script>
+
+
+</body></html>

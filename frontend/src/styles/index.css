@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #0F1713;
+    color: #F5F7F6;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  button,
+  a,
+  [role="button"],
+  [role="tab"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
+/* Native iOS momentum scrolling */
+.scroll-touch {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* Prevent sticky hover states on touch devices */
+@media (hover: hover) {
+  .hover-surface:hover {
+    background-color: #22312A;
+  }
+  .hover-text-light:hover {
+    color: #F5F7F6;
+  }
+  .hover-border-emerald:hover {
+    border-color: #10B981;
+  }
+  .hover-border-lime:hover {
+    border-color: #A3E635;
+  }
+  .hover-opacity-90:hover {
+    opacity: 0.9;
+  }
+}
+
+.tactile-press {
+  transition: transform 45ms cubic-bezier(0.2, 0, 0, 1), opacity 45ms ease-out;
+}
+.tactile-press:active {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.safe-area-top {
+  padding-top: max(24px, env(safe-area-inset-top));
+}
+
+.safe-area-bottom {
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.safe-area-nav-bottom {
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 3D Elevated iOS Card Surfaces */
+.card-3d {
+  box-shadow:
+    0 20px 38px -10px rgba(0, 0, 0, 0.78),
+    0 8px 18px -6px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35);
+}
+
+.card-3d-light {
+  box-shadow:
+    0 20px 36px -10px rgba(0, 0, 0, 0.68),
+    0 8px 16px -6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 0 0 rgba(15, 23, 19, 0.1);
+}
+
+.card-3d-sm {
+  box-shadow:
+    0 12px 24px -6px rgba(0, 0, 0, 0.68),
+    0 4px 10px -3px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.25);
+}
+
+.dock-3d {
+  box-shadow:
+    0 22px 44px -8px rgba(0, 0, 0, 0.85),
+    0 10px 20px -4px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.11);
+}
