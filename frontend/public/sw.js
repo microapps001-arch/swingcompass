@@ -1,10 +1,10 @@
-const CACHE_NAME = 'swingcompass-pwa-v1';
+const CACHE_NAME = 'swingcompass-pwa-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(['/', '/app', '/manifest.webmanifest', '/assets/swingcompass-icon.svg']).catch(() => {})
+      cache.addAll(['/', '/app', '/manifest.webmanifest', '/assets/swingcompass-icon.svg', '/assets/icon-192.png', '/assets/icon-512.png']).catch(() => {})
     )
   );
 });
