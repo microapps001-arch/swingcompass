@@ -43,8 +43,9 @@ def health_check():
 
 # Serve compiled SwingCompass React SPA (Landing '/' & Mobile App '/app') in production
 _DIST_CANDIDATES = [
-    Path(__file__).resolve().parent.parent.parent / "static_dist",
-    Path(__file__).resolve().parent.parent.parent.parent / "frontend" / "dist",
+    Path("/app/static_dist"),
+    Path(__file__).resolve().parent.parent / "static_dist",
+    Path(__file__).resolve().parent.parent.parent / "frontend" / "dist",
 ]
 STATIC_DIST = next((p for p in _DIST_CANDIDATES if p.exists() and (p / "index.html").exists()), None)
 
