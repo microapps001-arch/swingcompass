@@ -1,3 +1,4 @@
+import asyncio
 from datetime import datetime, timezone
 from typing import List, Optional
 import uuid
@@ -46,14 +47,17 @@ async def analyze_batch(
 
     try:
         # Each uploaded video corresponds to 1 swing (no auto-splitting a single video)
-        windows: List[SwingWindow] = [
-            extract_primary_swing_window(p, processed_dir, idx)
-            for idx, p in enumerate(saved_paths, start=1)
-        ]
+        windows: List[SwingWindow] = await asyncio.to_thread(
+            lambda: [
+                extract_primary_swing_window(p, processed_dir, idx)
+                for idx, p in enumerate(saved_paths, start=1)
+            ]
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    shots, median_metrics, consistency_pct, pose_map = analyze_swing_batch(
+    shots, median_metrics, consistency_pct, pose_map = await asyncio.to_thread(
+        analyze_swing_batch,
         windows=windows,
         club_type=club_type,
         view_mode=view_mode,
@@ -66,7 +70,8 @@ async def analyze_batch(
         shot_img_path = processed_dir / f"shot_{s.shotIndex}_keyframe.jpg"
 
         try:
-            vlm_metrics = run_hybrid_sam2_golf_engine(
+            vlm_metrics = await asyncio.to_thread(
+                run_hybrid_sam2_golf_engine,
                 clip_path=w.clip_path,
                 pose_local=pose_map[w.shot_index],
                 out_video_path=shot_vid_path,
@@ -84,7 +89,8 @@ async def analyze_batch(
             shots[idx] = vlm_metrics
             s = vlm_metrics
         else:
-            render_slowmo_swing_video(
+            await asyncio.to_thread(
+                render_slowmo_swing_video,
                 clip_path=w.clip_path,
                 pose=pose_map[w.shot_index],
                 view_mode=view_mode,
