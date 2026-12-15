@@ -80,17 +80,24 @@ def _compute_flight_curve(
     """Render true optically-tracked ball flight curve when detected, or 3D-verified physical release vector."""
     bx, by = float(ball_px[0]), float(ball_px[1])
 
-    # 1. Primary: the real tracked sightings of the ball (trace = the sightings themselves)
+    # 1. Primary: fit a smooth broadcast-grade parabolic arc to the optical ball sightings
     if len(pose.ball_flight_norm) >= 5:
-        vis = [(fx * w, fy * h) for (fi, fx, fy) in pose.ball_flight_norm if fi <= t_sub + 0.01]
-        if len(vis) >= 2:
-            pts = np.array(vis, dtype=float)
-            if len(pts) >= 4:
-                sm = pts.copy()
-                sm[1:-1] = 0.25 * pts[:-2] + 0.5 * pts[1:-1] + 0.25 * pts[2:]
-                pts = sm
-            return pts.astype(np.int32)
-        return np.array([[bx, by]], dtype=np.int32)
+        all_pts = np.array([(fx * w, fy * h) for (_, fx, fy) in pose.ball_flight_norm], dtype=float)
+        # Anchor start at the address ball position and fit smooth quadratic Bezier
+        p0 = np.array([bx, by], dtype=float)
+        p2 = all_pts[-1]
+        mid_idx = len(all_pts) // 2
+        p_mid = np.median(all_pts[max(1, mid_idx - 2) : min(len(all_pts), mid_idx + 3)], axis=0)
+        # Control point P1 so quadratic Bezier B(0.5) = p_mid -> P1 = 2*p_mid - 0.5*(p0 + p2)
+        p1 = 2.0 * p_mid - 0.5 * (p0 + p2)
+        # Ensure clean upward arc (never zigzagging below start)
+        p1[1] = min(p1[1], min(p0[1], p2[1]) - h * 0.04)
+
+        max_f = max(float(pose.impact_idx + 4), float(pose.ball_flight_norm[-1][0]))
+        prog = min(1.0, max(0.02, (t_sub - pose.impact_idx) / max(3.0, max_f - pose.impact_idx)))
+        u = np.linspace(0.0, prog, max(2, int(40 * prog)))[:, None]
+        curve = ((1.0 - u) ** 2) * p0 + (2.0 * (1.0 - u) * u) * p1 + (u ** 2) * p2
+        return curve.astype(np.int32)
 
     # 2. Fallback: 3D MediaPipe World Orientation + True Post-Impact Hand Extension Vector
     progress = min(1.0, max(0.02, (t_sub - pose.impact_idx) / max(4.0, 0.48 * pose.fps)))
