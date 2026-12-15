@@ -115,11 +115,9 @@ def _draw_3d_cube(
 ) -> None:
     pts2d = _project_cube_2d(center, half_size, yaw_rad, pitch_rad)
 
-    # Subtle translucent convex hull fill
+    # Subtle translucent convex hull fill onto glow_layer (blended once at end)
     hull = cv2.convexHull(pts2d)
-    overlay = core_layer.copy()
-    cv2.fillPoly(overlay, [hull], color)
-    cv2.addWeighted(overlay, fill_alpha, core_layer, 1.0 - fill_alpha, 0, core_layer)
+    cv2.fillPoly(glow_layer, [hull], color)
 
     # Glow + crisp wireframe edges
     glow_th = max(2, edge_th + 2)

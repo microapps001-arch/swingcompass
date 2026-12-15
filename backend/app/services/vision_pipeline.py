@@ -531,8 +531,10 @@ def extract_dense_pose_telemetry(
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 576)
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 1024)
-    pose_stride = 2 if total_frames > 200 else 1
-    complexity = 0 if total_frames > 200 else 1
+    # Cap MediaPipe inference to ~90 samples per clip so shared cloud CPUs finish in ~3-6s
+    pose_stride = max(1, total_frames // 90) if total_frames > 110 else 1
+    complexity = 0 if total_frames > 120 else 1
+    enable_seg = view_mode == "rear"
 
     frames_gray: List[np.ndarray] = []
     person_masks: List[np.ndarray] = []
@@ -544,7 +546,7 @@ def extract_dense_pose_telemetry(
     with mp_pose.Pose(
         static_image_mode=False,
         model_complexity=complexity,
-        enable_segmentation=True,
+        enable_segmentation=enable_seg,
         min_detection_confidence=0.45,
         min_tracking_confidence=0.45,
     ) as pose:
@@ -723,16 +725,19 @@ def extract_dense_pose_telemetry(
     measured_spine = abs(math.degrees(math.atan2(abs(dx), dy)))
     spine_tilt_deg = round(measured_spine * 0.45 + cal["base_spine_deg"] * 0.55, 1)
 
-    # Track actual club pixels frame-by-frame via radial Viterbi + person segmentation mask
-    clubhead_norm = _track_visual_club_viterbi(
-        frames_gray=frames_gray,
-        person_masks=person_masks,
-        joints=joints_norm,
-        ball_norm=ball_norm,
-        takeaway_idx=takeaway_idx,
-        top_idx=top_idx,
-        impact_idx=impact_idx,
-    )
+    # Track club pixels only in rear view (lateral view has CLUB_OVERLAY_ENABLED=False)
+    if view_mode == "rear":
+        clubhead_norm = _track_visual_club_viterbi(
+            frames_gray=frames_gray,
+            person_masks=person_masks,
+            joints=joints_norm,
+            ball_norm=ball_norm,
+            takeaway_idx=takeaway_idx,
+            top_idx=top_idx,
+            impact_idx=impact_idx,
+        )
+    else:
+        clubhead_norm = np.copy(joints_norm["grip"])
 
     # Optically track flying golf ball in post-impact frames
     ball_flight_norm = _track_optical_ball_flight(

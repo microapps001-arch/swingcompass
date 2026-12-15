@@ -1,5 +1,6 @@
 import asyncio
 from datetime import datetime, timezone
+import time
 from typing import List, Optional
 import uuid
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -45,6 +46,7 @@ async def analyze_batch(
     for up_file in incoming:
         saved_paths.append(await storage_service.save_upload(up_file, session_id))
 
+    t0 = time.perf_counter()
     try:
         # Each uploaded video corresponds to 1 swing (no auto-splitting a single video)
         windows: List[SwingWindow] = await asyncio.to_thread(
@@ -55,6 +57,7 @@ async def analyze_batch(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    t1 = time.perf_counter()
 
     shots, median_metrics, consistency_pct, pose_map = await asyncio.to_thread(
         analyze_swing_batch,
@@ -62,6 +65,7 @@ async def analyze_batch(
         club_type=club_type,
         view_mode=view_mode,
     )
+    t2 = time.perf_counter()
 
     # Render 3x slow-motion overlay video + poster keyframe for each detected swing
     # Prefer VLM Run (ViTPose + SAM 3.1 + faint ball + 3D flight) when VLMRUN_API_KEY is configured
@@ -111,6 +115,7 @@ async def analyze_batch(
     median_metrics.clipUrl = median_video_url
     median_metrics.keyframeUrl = keyframe_url
 
+    t3 = time.perf_counter()
     coach = await generate_coach_diagnosis(
         club_type=club_type,
         view_mode=view_mode,
@@ -118,6 +123,11 @@ async def analyze_batch(
         median=median_metrics,
         shots=shots,
         language=language,
+    )
+    t4 = time.perf_counter()
+    print(
+        f"[TIMING] session={session_id} win={t1-t0:.2f}s pose={t2-t1:.2f}s render={t3-t2:.2f}s coach={t4-t3:.2f}s total={t4-t0:.2f}s",
+        flush=True,
     )
 
     now = datetime.now(timezone.utc)
