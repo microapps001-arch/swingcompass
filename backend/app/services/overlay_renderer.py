@@ -419,33 +419,30 @@ def render_slowmo_swing_video(
 ) -> Tuple[Path, Path]:
     """Render a 3x slow-motion H.264 MP4 video + impact keyframe JPG with full biomechanical & ballistic overlays."""
     cap = cv2.VideoCapture(str(clip_path))
-    raw_frames = []
-    while cap.isOpened():
-        ret, frm = cap.read()
-        if not ret:
-            break
-        raw_frames.append(frm)
-        if pose.frame_count > 0 and len(raw_frames) >= pose.frame_count:
-            break
-    cap.release()
-
-    if not raw_frames:
-        fallback = np.full((852, 480, 3), BGR_SURFACE, dtype=np.uint8)
-        output_keyframe_path.parent.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(str(output_keyframe_path), fallback)
-        return output_video_path, output_keyframe_path
-
-    # Ensure even width/height for yuv420p H.264 compatibility across Safari/iOS/Chrome
-    h0, w0 = raw_frames[0].shape[:2]
+    w0 = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 576)
+    h0 = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 1024)
     max_dim = 640
     scale = min(1.0, max_dim / max(w0, h0))
     out_w = max(2, int(round(w0 * scale)) // 2 * 2)
     out_h = max(2, int(round(h0 * scale)) // 2 * 2)
 
-    if (out_w, out_h) != (w0, h0):
-        frames = [cv2.resize(f, (out_w, out_h), interpolation=cv2.INTER_AREA) for f in raw_frames]
-    else:
-        frames = raw_frames
+    frames = []
+    while cap.isOpened():
+        ret, frm = cap.read()
+        if not ret:
+            break
+        if (frm.shape[1], frm.shape[0]) != (out_w, out_h):
+            frm = cv2.resize(frm, (out_w, out_h), interpolation=cv2.INTER_AREA)
+        frames.append(frm)
+        if pose.frame_count > 0 and len(frames) >= pose.frame_count:
+            break
+    cap.release()
+
+    if not frames:
+        fallback = np.full((852, 480, 3), BGR_SURFACE, dtype=np.uint8)
+        output_keyframe_path.parent.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(output_keyframe_path), fallback)
+        return output_video_path, output_keyframe_path
 
     output_video_path.parent.mkdir(parents=True, exist_ok=True)
     output_keyframe_path.parent.mkdir(parents=True, exist_ok=True)

@@ -542,6 +542,10 @@ def extract_dense_pose_telemetry(
     world_targets: List[Tuple[int, np.ndarray, np.ndarray]] = []
     valid_count = 0
 
+    scale = min(1.0, 384.0 / max(width, height))
+    small_w = max(1, int(width * scale))
+    small_h = max(1, int(height * scale))
+
     mp_pose = mp.solutions.pose
     with mp_pose.Pose(
         static_image_mode=False,
@@ -559,31 +563,28 @@ def extract_dense_pose_telemetry(
             if f_idx > int(1.0 * fps) and float(frame.mean()) < 22.0:
                 break
 
-            frames_gray.append(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
+            small = cv2.resize(frame, (small_w, small_h)) if scale < 1.0 else frame
+            frames_gray.append(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY))
 
             if pose_stride > 1 and (f_idx % pose_stride != 0):
-                person_masks.append(
-                    person_masks[-1] if person_masks else np.zeros((height, width), dtype=np.float32)
-                )
+                if enable_seg:
+                    person_masks.append(
+                        person_masks[-1] if person_masks else np.zeros((small_h, small_w), dtype=np.float32)
+                    )
                 for name in JOINT_INDICES:
                     raw_joints[name].append((float("nan"), float("nan")))
                 f_idx += 1
                 continue
 
-            scale = min(1.0, 384.0 / max(width, height))
-            small = (
-                cv2.resize(frame, (max(1, int(width * scale)), max(1, int(height * scale))))
-                if scale < 1.0
-                else frame
-            )
             rgb = cv2.cvtColor(small, cv2.COLOR_BGR2RGB)
             res = pose.process(rgb)
 
-            if res.segmentation_mask is not None:
-                pm = cv2.resize(res.segmentation_mask, (width, height), interpolation=cv2.INTER_LINEAR)
-                person_masks.append(pm)
-            else:
-                person_masks.append(np.zeros((height, width), dtype=np.float32))
+            if enable_seg:
+                if res.segmentation_mask is not None:
+                    pm = cv2.resize(res.segmentation_mask, (small_w, small_h), interpolation=cv2.INTER_LINEAR)
+                    person_masks.append(pm.astype(np.float16))
+                else:
+                    person_masks.append(np.zeros((small_h, small_w), dtype=np.float16))
 
             if res.pose_landmarks:
                 valid_count += 1
