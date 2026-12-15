@@ -1,13 +1,10 @@
 import type { BatchSession } from '../types/telemetry';
 
-const ANALYSIS_PLACEHOLDER_IMG =
-  'https://lh3.googleusercontent.com/aida/ALJJyrBW8cRyz6GJYAJSao-zH9MGUSra603RXnZgTOAL9fAWDW2iabPDZFt-bnVNeQQltvwB0kLtqrrzgRpuW1Suv37Y_D_uzWh4fgqXx08UM9LEFc2hYMcNSezsSXLejiji1t85AIA5fwjQ48kFFCLDAtdOBW-NzPf0emP1Ozcv4l6npGdtLMjdsWbUe3wIhm9DJwetYS9aj9B8gqi9ZU-TusjA1dyEGPCAH_IOcAhhVoGaxeMx3i962zypPpJafQ';
+const ANALYSIS_PLACEHOLDER_IMG = '/assets/hero-golf-aerial.jpg';
 
-const DRILL_STICK_IMG =
-  'https://lh3.googleusercontent.com/aida/ALJJyrAPt-LCKvkxDoMYdGga5V2HfBQOfmQeY_GIfM-NmfMW8u-Ua5aLmZVd4g4gKrlX5YsFs8DL-f-sYxnYETbqOgq9VYd33S8KlpNA6MIef9P3oV5HKQlJQ80hC15XkrT5rRY_gKaA73RutWOircZFNhdMbqeLRXxQRYZbuvknt5G9J5TCXZCr4zGL4h0FMDkc5CXFlfE5ZSrV5haJCEtymyLhiAUkTlSwFw74e-TgpqatR0ntL5CqMmi1fw';
+const DRILL_STICK_IMG = '/assets/hero-golf-aerial.jpg';
 
-const DRILL_PAUSE_IMG =
-  'https://lh3.googleusercontent.com/aida/ALJJyrAuHbhFK06fyoJ8smet5f-GJBmvLfsxAd3i7u-dkFBXuA2A2UWG0OVdtnRkRJt_gDz-z8109Mg1ChAaQO88y5IgXukj3oDRosfzJj-iLZpfN4lsyIhSLN_thnZTV46NfYypzEbqX_0Ofvuh9Q-f5plVZqDXW6fQ3olZzxasc3Jtw0ajjIiGGT3_dKv-1vcTL2XPaCRaKBG-aKwl-Sd6Yr0dD6ANVhrloKjs9JBvZjDvmxVPyX8TS5IL_Ku10g';
+const DRILL_PAUSE_IMG = '/assets/hero-golf-aerial.jpg';
 
 export const MOCK_SESSIONS: BatchSession[] = [
   {

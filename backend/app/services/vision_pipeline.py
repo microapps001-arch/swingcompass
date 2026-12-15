@@ -528,8 +528,11 @@ def extract_dense_pose_telemetry(
     cal = CADDIESET_CALIBRATION[club_type]
     cap = cv2.VideoCapture(str(window.clip_path))
     fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 576)
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 1024)
+    pose_stride = 2 if total_frames > 200 else 1
+    complexity = 0 if total_frames > 200 else 1
 
     frames_gray: List[np.ndarray] = []
     person_masks: List[np.ndarray] = []
@@ -540,7 +543,7 @@ def extract_dense_pose_telemetry(
     mp_pose = mp.solutions.pose
     with mp_pose.Pose(
         static_image_mode=False,
-        model_complexity=1,
+        model_complexity=complexity,
         enable_segmentation=True,
         min_detection_confidence=0.45,
         min_tracking_confidence=0.45,
@@ -556,7 +559,16 @@ def extract_dense_pose_telemetry(
 
             frames_gray.append(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
 
-            scale = min(1.0, 512.0 / max(width, height))
+            if pose_stride > 1 and (f_idx % pose_stride != 0):
+                person_masks.append(
+                    person_masks[-1] if person_masks else np.zeros((height, width), dtype=np.float32)
+                )
+                for name in JOINT_INDICES:
+                    raw_joints[name].append((float("nan"), float("nan")))
+                f_idx += 1
+                continue
+
+            scale = min(1.0, 384.0 / max(width, height))
             small = (
                 cv2.resize(frame, (max(1, int(width * scale)), max(1, int(height * scale))))
                 if scale < 1.0
