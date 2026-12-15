@@ -437,7 +437,7 @@ def render_slowmo_swing_video(
 
     # Ensure even width/height for yuv420p H.264 compatibility across Safari/iOS/Chrome
     h0, w0 = raw_frames[0].shape[:2]
-    max_dim = 864
+    max_dim = 640
     scale = min(1.0, max_dim / max(w0, h0))
     out_w = max(2, int(round(w0 * scale)) // 2 * 2)
     out_h = max(2, int(round(h0 * scale)) // 2 * 2)
@@ -455,8 +455,8 @@ def render_slowmo_swing_video(
     poster_img = _draw_telemetry_frame(frames[poster_idx], pose, float(poster_idx), view_mode, slow_factor)
     cv2.imwrite(str(output_keyframe_path), poster_img, [int(cv2.IMWRITE_JPEG_QUALITY), 92])
 
-    # Adjust slow_factor if input video is already high-fps (e.g. 60fps)
-    eff_slow = 2 if pose.fps >= 50.0 else slow_factor
+    # Adjust slow_factor for high-fps or long clips to keep Railway CPU rendering fast
+    eff_slow = 2 if (pose.fps >= 50.0 or len(frames) > 200) else slow_factor
     out_fps = 30
 
     cmd = [
@@ -478,9 +478,9 @@ def render_slowmo_swing_video(
         "-c:v",
         "libx264",
         "-preset",
-        "veryfast",
+        "ultrafast",
         "-crf",
-        "21",
+        "23",
         "-pix_fmt",
         "yuv420p",
         "-movflags",

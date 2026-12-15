@@ -260,7 +260,7 @@ def split_batch_video(video_path: Path, out_dir: Path) -> List[SwingWindow]:
 
 
 def extract_primary_swing_window(video_path: Path, out_dir: Path, shot_index: int) -> SwingWindow:
-    """Use the full uploaded clip without trimming so the complete swing is always preserved."""
+    """Use the full uploaded clip without trimming or redundant pose pre-scans."""
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         raise ValueError(f"Could not open video file: {video_path.name}")
@@ -270,13 +270,10 @@ def extract_primary_swing_window(video_path: Path, out_dir: Path, shot_index: in
     duration_sec = float(frame_count / fps) if fps > 0 and frame_count > 0 else 5.0
     cap.release()
 
-    impacts = _detect_kinematic_impacts(video_path, duration_sec, fps)
-    impact_t = impacts[-1] if impacts else round(duration_sec * 0.55, 2)
-
     return SwingWindow(
         shot_index=shot_index,
         start_sec=0.0,
-        impact_sec=max(0.2, impact_t),
+        impact_sec=max(0.2, round(duration_sec * 0.55, 2)),
         end_sec=duration_sec,
         clip_path=video_path,
     )
