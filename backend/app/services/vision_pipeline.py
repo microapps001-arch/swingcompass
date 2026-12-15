@@ -531,14 +531,15 @@ def extract_dense_pose_telemetry(
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 576)
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 1024)
-    # Cap MediaPipe inference to ~90 samples per clip so shared cloud CPUs finish in ~3-6s
-    pose_stride = max(1, total_frames // 90) if total_frames > 110 else 1
-    complexity = 0 if total_frames > 120 else 1
+    # Cap MediaPipe inference to ~100 samples per clip with Full (complexity=1) model for accurate wrist tracking
+    pose_stride = max(1, total_frames // 100) if total_frames > 120 else 1
+    complexity = 1
     enable_seg = view_mode == "rear"
 
     frames_gray: List[np.ndarray] = []
     person_masks: List[np.ndarray] = []
     raw_joints: Dict[str, List[Tuple[float, float]]] = {k: [] for k in JOINT_INDICES}
+    raw_vis: Dict[str, List[float]] = {k: [] for k in JOINT_INDICES}
     world_targets: List[Tuple[int, np.ndarray, np.ndarray]] = []
     valid_count = 0
 
@@ -573,6 +574,7 @@ def extract_dense_pose_telemetry(
                     )
                 for name in JOINT_INDICES:
                     raw_joints[name].append((float("nan"), float("nan")))
+                    raw_vis[name].append(0.0)
                 f_idx += 1
                 continue
 
@@ -590,7 +592,12 @@ def extract_dense_pose_telemetry(
                 valid_count += 1
                 lm = res.pose_landmarks.landmark
                 for name, j_idx in JOINT_INDICES.items():
-                    raw_joints[name].append((float(lm[j_idx].x), float(lm[j_idx].y)))
+                    vis = float(getattr(lm[j_idx], "visibility", 1.0))
+                    raw_vis[name].append(vis)
+                    if vis < 0.38:
+                        raw_joints[name].append((float("nan"), float("nan")))
+                    else:
+                        raw_joints[name].append((float(lm[j_idx].x), float(lm[j_idx].y)))
 
                 if res.pose_world_landmarks:
                     wlm = res.pose_world_landmarks.landmark
@@ -611,6 +618,7 @@ def extract_dense_pose_telemetry(
             else:
                 for name in JOINT_INDICES:
                     raw_joints[name].append((float("nan"), float("nan")))
+                    raw_vis[name].append(0.0)
 
             f_idx += 1
 
@@ -625,6 +633,24 @@ def extract_dense_pose_telemetry(
             arr[:, 0] = gaussian_filter1d(_interp_nan_1d(arr[:, 0], 0.5), sigma=1.1)
             arr[:, 1] = gaussian_filter1d(_interp_nan_1d(arr[:, 1], 0.5), sigma=1.1)
         joints_norm[name] = arr
+
+    # Golf grip-coupling constraint: both hands hold the same club handle.
+    # If one wrist is occluded behind the torso/head and drifts away, anchor it to the visible wrist.
+    if n > 0 and "l_wr" in joints_norm and "r_wr" in joints_norm:
+        l_vis = np.array(raw_vis["l_wr"], dtype=float)
+        r_vis = np.array(raw_vis["r_wr"], dtype=float)
+        for fi in range(n):
+            lw = joints_norm["l_wr"][fi]
+            rw = joints_norm["r_wr"][fi]
+            dist = float(np.hypot(lw[0] - rw[0], lw[1] - rw[1]))
+            if dist > 0.11:
+                if l_vis[fi] >= r_vis[fi]:
+                    joints_norm["r_wr"][fi] = lw + np.array([0.012, 0.012])
+                else:
+                    joints_norm["l_wr"][fi] = rw + np.array([-0.012, 0.012])
+        for k in ("l_wr", "r_wr"):
+            joints_norm[k][:, 0] = gaussian_filter1d(joints_norm[k][:, 0], sigma=0.9)
+            joints_norm[k][:, 1] = gaussian_filter1d(joints_norm[k][:, 1], sigma=0.9)
 
     joints_norm["grip"] = 0.35 * (joints_norm["l_wr"] + joints_norm["r_wr"]) + 0.15 * (
         joints_norm["l_ix"] + joints_norm["r_ix"]
