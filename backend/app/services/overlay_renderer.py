@@ -257,12 +257,13 @@ def _draw_telemetry_frame(
     # 5. Golf Ball Target Ring & Post-Impact Ball Flight Tracer
     ball_r = max(8, int(12 * s))
     if t_sub <= pose.impact_idx + 0.15:
-        ring_layer = canvas.copy()
-        cv2.circle(ring_layer, ball_px, ball_r, BGR_AMBER, -1, cv2.LINE_AA)
-        cv2.addWeighted(ring_layer, 0.25, canvas, 0.75, 0, canvas)
-        cv2.circle(canvas, ball_px, ball_r, BGR_AMBER, max(2, int(2.2 * s)), cv2.LINE_AA)
-        cv2.circle(canvas, ball_px, max(2, int(3 * s)), BGR_OFFWHITE, -1, cv2.LINE_AA)
-    else:
+        if pose.ball_found:
+            ring_layer = canvas.copy()
+            cv2.circle(ring_layer, ball_px, ball_r, BGR_AMBER, -1, cv2.LINE_AA)
+            cv2.addWeighted(ring_layer, 0.25, canvas, 0.75, 0, canvas)
+            cv2.circle(canvas, ball_px, ball_r, BGR_AMBER, max(2, int(2.2 * s)), cv2.LINE_AA)
+            cv2.circle(canvas, ball_px, max(2, int(3 * s)), BGR_OFFWHITE, -1, cv2.LINE_AA)
+    elif pose.ball_found or view_mode == "rear":
         flight_pts = _compute_flight_curve(ball_px, pose, view_mode, w, h, t_sub)
         if len(flight_pts) >= 2:
             tr_glow = canvas.copy()

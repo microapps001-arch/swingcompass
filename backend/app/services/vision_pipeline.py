@@ -84,6 +84,7 @@ class PoseTelemetry:
     wrist_peak_speed_norm: float
     launch_angle_deg: float
     ball_norm: Tuple[float, float]
+    ball_found: bool
     joints_norm: Dict[str, np.ndarray]
     clubhead_norm: np.ndarray
     ball_flight_norm: List[Tuple[int, float, float]]
@@ -125,7 +126,7 @@ def _detect_stationary_ball(
         fallback_x = float(np.clip(addr_sh[0] + ray[0] * scale_t, 0.12, 0.88))
     else:
         fallback_x = float(np.clip(addr_grip[0] + 0.15, 0.15, 0.85))
-    fallback_y = float(np.clip(ground_y + 0.035, 0.50, 0.92))
+    fallback_y = float(np.clip(ground_y + 0.055, 0.50, 0.92))
 
     pre_start = min(n - 1, max(0, takeaway_idx + 1))
     pre_end = min(n, max(pre_start + 1, top_idx + 3))
@@ -142,14 +143,14 @@ def _detect_stationary_ball(
 
     diff = pre_med - post_med
 
-    # Golf ball sits on the ground/tee near or slightly below ankle y in perspective (never up at knee/thigh level)
-    y_min = int(max(0, (ground_y - 0.045) * h))
-    y_max = int(min(h, (ground_y + 0.15) * h))
-    if y_max - y_min < 12:
+    # Golf ball sits on the ground/tee at or below ankle y in perspective
+    y_min = int(max(0, (ground_y - 0.02) * h))
+    y_max = int(min(h, (ground_y + 0.16) * h))
+    if y_max - y_min < 10:
         return (fallback_x, fallback_y), False
 
     mask = np.zeros((h, w), dtype=np.uint8)
-    mask[y_min:y_max, int(0.06 * w) : int(0.94 * w)] = 255
+    mask[y_min:y_max, int(0.12 * w) : int(0.88 * w)] = 255
 
     shoe_rad = int(0.075 * max(w, h))
     for an_key in ("l_an", "r_an"):
@@ -158,38 +159,34 @@ def _detect_stationary_ball(
             ay = int(joints[an_key][min(n - 1, f_i)][1] * h)
             cv2.circle(mask, (ax, ay), shoe_rad, 0, -1)
 
-    cand = ((diff > 22.0) & (pre_med > 125.0) & (mask > 0)).astype(np.uint8) * 255
-    contours, _ = cv2.findContours(cand, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cand = ((diff > 24.0) & (pre_med > 145.0) & (mask > 0)).astype(np.uint8)
+    num_labels, _, stats, centroids = cv2.connectedComponentsWithStats(cand, connectivity=8)
 
     best_score = -1.0
     best_xy = (fallback_x, fallback_y)
     found_optical = False
-    max_ball_area = max(35.0, (0.028 * max(w, h)) ** 2)
+    max_ball_area = max(36.0, (0.026 * max(w, h)) ** 2)
 
-    for cnt in contours:
-        area = cv2.contourArea(cnt)
-        if area < 1.8 or area > max_ball_area:
+    for lbl in range(1, num_labels):
+        area = float(stats[lbl, cv2.CC_STAT_AREA])
+        bw = float(stats[lbl, cv2.CC_STAT_WIDTH])
+        bh = float(stats[lbl, cv2.CC_STAT_HEIGHT])
+        if area < 1.0 or area > max_ball_area:
             continue
-        perim = cv2.arcLength(cnt, True)
-        if perim <= 0:
+        aspect = max(bw, bh) / max(1.0, min(bw, bh))
+        if aspect > 2.4:
             continue
-        circ = 4.0 * math.pi * area / (perim * perim)
-        if circ < 0.32:
-            continue
-        M = cv2.moments(cnt)
-        if M["m00"] <= 0:
-            continue
-        cx = (M["m10"] / M["m00"]) / w
-        cy = (M["m01"] / M["m00"]) / h
+        cx = float(centroids[lbl, 0]) / w
+        cy = float(centroids[lbl, 1]) / h
 
         grip_dist = math.hypot(cx - addr_grip[0], cy - addr_grip[1])
-        if grip_dist < 0.10 or grip_dist > 0.56:
+        if grip_dist < 0.10 or grip_dist > 0.62:
             continue
         px, py = min(w - 1, int(cx * w)), min(h - 1, int(cy * h))
-        score = float(diff[py, px]) * (0.5 + circ) - abs(cx - fallback_x) * 30.0
+        score = float(diff[py, px]) + float(pre_med[py, px]) * 0.25 - abs(cx - fallback_x) * 28.0
         if score > best_score:
             best_score = score
-            best_xy = (float(cx), float(cy))
+            best_xy = (cx, cy)
             found_optical = True
 
     return best_xy, found_optical
@@ -814,6 +811,7 @@ def extract_dense_pose_telemetry(
         wrist_peak_speed_norm=peak_spd,
         launch_angle_deg=launch_deg,
         ball_norm=ball_norm,
+        ball_found=ball_found,
         joints_norm=joints_norm,
         clubhead_norm=clubhead_norm,
         ball_flight_norm=ball_flight_norm,
