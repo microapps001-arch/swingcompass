@@ -205,8 +205,8 @@ def _refine_impact_from_ball_disappearance(
     bx = int(round(ball_norm[0] * w))
     by = int(round(ball_norm[1] * h))
 
-    lo = max(top_idx + 2, approx_impact_idx - int(0.35 * fps))
-    hi = min(n - 2, approx_impact_idx + int(0.45 * fps))
+    lo = max(top_idx + 2, approx_impact_idx - int(0.40 * fps))
+    hi = min(n - 2, approx_impact_idx + int(1.20 * fps))
     if hi <= lo + 2:
         return approx_impact_idx
 
@@ -226,13 +226,21 @@ def _refine_impact_from_ball_disappearance(
         return approx_impact_idx
 
     mid_thresh = post_level + 0.42 * (pre_level - post_level)
-    # Find last frame while ball is still on or leaving tee right at threshold crossing
+    # Prefer the last sustained crossing below mid_thresh (ignores pre-impact shadows/waggles)
+    sustained_crossings = []
+    for k in range(len(arr) - 1):
+        if arr[k] >= mid_thresh and arr[k + 1] < mid_thresh:
+            tail = arr[k + 1 : min(len(arr), k + 6)]
+            if tail.size > 0 and float(np.median(tail)) < mid_thresh + 8.0:
+                sustained_crossings.append(k)
+    if sustained_crossings:
+        return max(top_idx + 2, lo + sustained_crossings[-1])
+
     drops = np.diff(arr)
     sharpest_drop_offset = int(np.argmin(drops))
-    # Verify arr stays below mid_thresh after sharpest_drop_offset + 1
-    after_slice = arr[min(len(arr) - 1, sharpest_drop_offset + 1) : min(len(arr), sharpest_drop_offset + 5)]
-    if after_slice.size > 0 and float(np.mean(after_slice)) < mid_thresh + 12.0:
-        return lo + sharpest_drop_offset
+    after_slice = arr[min(len(arr) - 1, sharpest_drop_offset + 1) : min(len(arr), sharpest_drop_offset + 6)]
+    if after_slice.size > 0 and float(np.mean(after_slice)) < mid_thresh + 10.0:
+        return max(top_idx + 2, lo + sharpest_drop_offset)
 
     below = np.flatnonzero(arr < mid_thresh)
     if below.size > 0:
@@ -688,20 +696,30 @@ def extract_dense_pose_telemetry(
     dg = np.diff(grip, axis=0, prepend=grip[:1])
     grip_speed = gaussian_filter1d(np.hypot(dg[:, 0], dg[:, 1]), sigma=1.0)
 
-    exp_imp = int(np.clip(round(window.impact_sec * fps), 2, n - 2))
-    search_lo = max(2, exp_imp - int(0.65 * fps))
-    search_hi = min(n - 2, exp_imp + int(0.65 * fps))
+    search_lo = max(3, int(0.10 * n))
+    search_hi = min(n - 3, int(0.93 * n))
+    if search_hi <= search_lo:
+        search_lo, search_hi = 1, max(1, n - 2)
 
-    addr_ref_y = float(np.percentile(grip[: max(3, search_lo), 1], 75))
+    addr_ref_y = float(np.percentile(grip[: max(3, int(0.35 * n)), 1], 75))
     top_ref_y = float(np.min(grip[: max(4, search_hi), 1]))
-    y_span = max(0.04, addr_ref_y - top_ref_y)
+    y_span = max(0.05, addr_ref_y - top_ref_y)
 
-    zone_weight = np.clip((grip[:, 1] - top_ref_y) / y_span, 0.15, 1.15)
-    imp_score = grip_speed * zone_weight
+    zone_weight = np.clip((grip[:, 1] - top_ref_y) / y_span, 0.0, 1.15) ** 1.4
+    lift_weight = np.full(n, 0.05, dtype=float)
+    min_lead = max(2, int(0.08 * fps))
+    max_lead = max(min_lead + 2, int(1.65 * fps))
+    for i in range(search_lo, search_hi + 1):
+        w_lo = max(0, i - max_lead)
+        w_hi = max(w_lo + 1, i - min_lead)
+        prior_lift = float(grip[i, 1] - np.min(grip[w_lo:w_hi, 1]))
+        lift_weight[i] = float(np.clip(prior_lift / (0.35 * y_span), 0.05, 1.0))
+
+    imp_score = grip_speed * zone_weight * lift_weight
     approx_impact_idx = int(search_lo + np.argmax(imp_score[search_lo : search_hi + 1]))
 
-    top_hi = max(1, approx_impact_idx - max(2, int(0.14 * fps)))
-    top_lo = max(0, approx_impact_idx - int(1.35 * fps))
+    top_hi = max(1, approx_impact_idx - max(2, int(0.10 * fps)))
+    top_lo = max(0, approx_impact_idx - int(1.60 * fps))
     top_idx = int(top_lo + np.argmin(grip[top_lo : top_hi + 1, 1])) if top_hi > top_lo else max(0, approx_impact_idx - 6)
 
     takeaway_idx = max(0, top_idx - int(0.75 * fps))
