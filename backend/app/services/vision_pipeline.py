@@ -125,7 +125,7 @@ def _detect_stationary_ball(
         fallback_x = float(np.clip(addr_sh[0] + ray[0] * scale_t, 0.12, 0.88))
     else:
         fallback_x = float(np.clip(addr_grip[0] + 0.15, 0.15, 0.85))
-    fallback_y = float(np.clip(ground_y - 0.01, 0.45, 0.90))
+    fallback_y = float(np.clip(ground_y + 0.035, 0.50, 0.92))
 
     pre_start = min(n - 1, max(0, takeaway_idx + 1))
     pre_end = min(n, max(pre_start + 1, top_idx + 3))
@@ -142,8 +142,9 @@ def _detect_stationary_ball(
 
     diff = pre_med - post_med
 
-    y_min = int(max(0, (ground_y - 0.18) * h))
-    y_max = int(min(h, (ground_y + 0.09) * h))
+    # Golf ball sits on the ground/tee near or slightly below ankle y in perspective (never up at knee/thigh level)
+    y_min = int(max(0, (ground_y - 0.045) * h))
+    y_max = int(min(h, (ground_y + 0.15) * h))
     if y_max - y_min < 12:
         return (fallback_x, fallback_y), False
 
@@ -167,7 +168,7 @@ def _detect_stationary_ball(
 
     for cnt in contours:
         area = cv2.contourArea(cnt)
-        if area < 3.0 or area > max_ball_area:
+        if area < 1.8 or area > max_ball_area:
             continue
         perim = cv2.arcLength(cnt, True)
         if perim <= 0:
